@@ -1,73 +1,26 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Coming Soon</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>OMR Results</title>
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: #0f172a;
-      color: #f8fafc;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 2rem;
-    }
-
-    .container {
-      max-width: 560px;
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 0.35rem 0.9rem;
-      font-size: 0.8rem;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: #38bdf8;
-      background-color: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      border-radius: 9999px;
-      margin-bottom: 1.5rem;
-    }
-
-    h1 {
-      font-size: clamp(2.2rem, 6vw, 3.5rem);
-      font-weight: 700;
-      line-height: 1.15;
-      margin-bottom: 1rem;
-    }
-
-    p {
-      font-size: 1.1rem;
-      color: #94a3b8;
-      line-height: 1.6;
-      margin-bottom: 2rem;
-    }
-
-    .footer {
-      font-size: 0.875rem;
-      color: #64748b;
-    }
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0f172a;color:#f8fafc;padding:24px}
+    .wrap{max-width:720px;margin:0 auto}
+    h1{margin:0 0 8px;font-size:24px}
+    p{margin:0 0 20px;color:#94a3b8;font-size:14px}
+    .list{display:flex;flex-direction:column;gap:12px}
+    a.result-btn{display:block;padding:14px 18px;border-radius:12px;background:#0f766e;color:#fff;text-decoration:none;font-weight:700}
+    a.result-btn:hover{background:#115e59}
   </style>
 </head>
 <body>
-  <main class="container">
-    <div class="badge">Launching Soon</div>
-    <h1>Coming Soon</h1>
-    <p>We are currently working on something new and exciting. Please check back soon for updates.</p>
-    <div class="footer">&copy; 2026 All rights reserved.</div>
-  </main>
+  <div class="wrap">
+    <h1>Published OMR Results</h1>
+    <p>Select a subject & date to open the result page.</p>
+    <div class="list">
+      <a class="result-btn" data-slug="diid_2026-12-26" href="2026-27/plus2/diid_2026-12-26/diid_result.html">diid (2026-12-26)</a>
+    </div>
+  </div>
 </body>
 </html>
