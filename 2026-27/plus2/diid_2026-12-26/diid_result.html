@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>diid — Result</title>
+  <style>
+    :root{--bg:#f8fafc;--card:#ffffff;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--accent:#0f766e;--gold:#fef3c7;--gold-ink:#92400e;}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:16px}
+    .wrap{max-width:920px;margin:0 auto}
+    .hero{background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;padding:20px;border-radius:16px;box-shadow:0 10px 25px rgba(15,23,42,.12)}
+    .hero h1{margin:0 0 6px;font-size:22px}
+    .hero .meta{margin:0;color:#cbd5e1;font-size:13px}
+    .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+    .stat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:12px}
+    .stat .k{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8}
+    .stat .v{font-size:20px;font-weight:700;margin-top:2px}
+    .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:14px 0}
+    .search-input{flex:1;min-width:220px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 12px;border-radius:10px;font-size:14px;outline:none}
+    .sort-wrap{display:flex;gap:8px;align-items:center}
+    .sort-wrap label{font-size:13px;font-weight:600;color:var(--muted)}
+    .sort-select{border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 12px;border-radius:10px;font-weight:600;font-size:13px;outline:none}
+    .empty-box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;text-align:center;color:var(--muted);font-weight:600;margin-bottom:14px}
+    .search-card,.sheet-card img{width:100%;height:auto;border-radius:10px;border:1px solid var(--line);margin-top:10px;display:block}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 4px 16px rgba(15,23,42,.04)}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:12px 12px;text-align:left;border-bottom:1px solid var(--line);font-size:14px}
+    th{background:#f1f5f9;color:#334155;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+    tr:nth-child(even) td{background:#fafbfc}
+    tr:last-child td{border-bottom:none}
+    .num{font-variant-numeric:tabular-nums;font-weight:700}
+    .mark{color:var(--accent);font-weight:700}
+    .set-badge{display:inline-block;padding:2px 8px;border-radius:6px;background:#f1f5f9;color:#334155;font-weight:700;font-size:12px}
+    .rank-pill{display:inline-block;min-width:28px;text-align:center;padding:3px 8px;border-radius:999px;font-weight:700;font-size:12px;background:#e2e8f0;color:#0f172a}
+    .r1{background:var(--gold);color:var(--gold-ink)}.r2{background:#e0e7ff;color:#3730a3}.r3{background:#dcfce7;color:#166534}
+    .gallery-title{margin:22px 0 10px;font-size:18px;font-weight:700}
+    .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+    .sheet-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+    .sheet-meta{font-size:13px;font-weight:600;color:var(--ink)}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <h1>diid</h1>
+      <p class="meta">Date: 2026-12-26 · OMR Evaluation Leaderboard</p>
+      <div class="stats">
+        <div class="stat"><div class="k">Students</div><div class="v">4</div></div>
+        <div class="stat"><div class="k">Highest Mark</div><div class="v">16</div></div>
+      </div>
+    </div>
+    <div class="toolbar">
+      <input id="searchBox" class="search-input" type="search" placeholder="Search roll number or student name..." oninput="applyFilters()">
+      <div class="sort-wrap">
+        <label for="sortSel">Sort:</label>
+        <select id="sortSel" class="sort-select" onchange="applyFilters()">
+          <option value="roll">Roll No</option>
+          <option value="mark">Marks</option>
+          <option value="set_a">Set A</option>
+          <option value="set_b">Set B</option>
+          <option value="set_c">Set C</option>
+          <option value="set_d">Set D</option>
+        </select>
+      </div>
+    </div>
+    <div id="emptyBox" class="empty-box" style="display:none">Not found</div>
+    <div id="tableCard" class="card">
+      <table>
+        <thead><tr><th>Roll No</th><th>Student Name</th><th>Mark</th><th>Set</th><th>Rank</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <h2 id="galleryTitle" class="gallery-title">All Evaluated OMR Sheets</h2>
+    <div id="gallery" class="gallery"></div>
+  </div>
+  <script>
+    // Change IMAGE_BASE_PATH when hosting on GitHub Pages (e.g. 'omr_sheets/')
+    const IMAGE_BASE_PATH = 'ev_images/';
+    const rows = [
+      {roll:2,name:"hi",mark:16,set:"A",rank:1,file:"2_16_A_.jpg",img:"ev_images/2_16_A_.jpg"},
+      {roll:3,name:"Roll 3",mark:12,set:"A",rank:2,file:"03_12_A_1798268104169.jpg",img:"ev_images/03_12_A_1798268104169.jpg"},
+      {roll:7,name:"Roll 7",mark:1,set:"B",rank:3,file:"07_1_B_1798268125171.jpg",img:"ev_images/07_1_B_1798268125171.jpg"},
+      {roll:71,name:"Roll 71",mark:1,set:"A",rank:3,file:"71_1_A_1798268070159.jpg",img:"ev_images/71_1_A_1798268070159.jpg"}
+    ];
+    function resolveImg(r){
+      if (IMAGE_BASE_PATH && r.file) return IMAGE_BASE_PATH + encodeURIComponent(r.file);
+      return r.img;
+    }
+    function renderTable(list){
+      const tb = document.getElementById('tbody');
+      tb.innerHTML = list.map(r => {
+        const cls = r.rank===1?'r1':(r.rank===2?'r2':(r.rank===3?'r3':''));
+        const setTxt = r.set ? r.set : '-';
+        return '<tr><td class="num">' + r.roll + '</td><td>' + r.name + '</td><td class="num mark">' + r.mark + '</td><td><span class="set-badge">' + setTxt + '</span></td><td><span class="rank-pill ' + cls + '">#' + r.rank + '</span></td></tr>';
+      }).join('');
+    }
+    function renderGallery(list){
+      const gal = document.getElementById('gallery');
+      gal.innerHTML = list.map(r => {
+        const src = resolveImg(r);
+        const imgHtml = src ? '<img src="' + src + '" alt="OMR Roll ' + r.roll + '">' : '';
+        return '<div class="sheet-card"><div class="sheet-meta">Roll ' + r.roll + ' · ' + r.name + ' (' + r.mark + ' marks, Set ' + (r.set||'-') + ')</div>' + imgHtml + '</div>';
+      }).join('');
+    }
+    function applyFilters(){
+      const q = (document.getElementById('searchBox').value || '').trim().toLowerCase();
+      const mode = document.getElementById('sortSel').value;
+      let filtered = [...rows];
+      if (mode === 'set_a') filtered = filtered.filter(r => r.set === 'A');
+      else if (mode === 'set_b') filtered = filtered.filter(r => r.set === 'B');
+      else if (mode === 'set_c') filtered = filtered.filter(r => r.set === 'C');
+      else if (mode === 'set_d') filtered = filtered.filter(r => r.set === 'D');
+      if (q) {
+        filtered = filtered.filter(r => r.name.toLowerCase().includes(q) || String(r.roll).includes(q));
+      }
+      if (mode === 'mark') filtered.sort((a,b) => (b.mark - a.mark) || (a.roll - b.roll));
+      else filtered.sort((a,b) => a.roll - b.roll);
+      const emptyBox = document.getElementById('emptyBox');
+      const tableCard = document.getElementById('tableCard');
+      const galleryTitle = document.getElementById('galleryTitle');
+      const gallery = document.getElementById('gallery');
+      if (!filtered.length) {
+        emptyBox.style.display = 'block';
+        tableCard.style.display = 'none';
+        galleryTitle.style.display = 'none';
+        gallery.innerHTML = '';
+        return;
+      }
+      emptyBox.style.display = 'none';
+      tableCard.style.display = 'block';
+      galleryTitle.style.display = 'block';
+      renderTable(filtered);
+      renderGallery(filtered);
+    }
+    applyFilters();
+  </script>
+</body>
+</html>
